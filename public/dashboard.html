@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureShare | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        .file-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-name {
+            font-weight: 600;
+            display: block;
+        }
+
+        .file-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .download-btn {
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            border-radius: 0.25rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Secure<span class="highlight">Vault</span></h1>
+                <p>Your Encrypted Storage Dashboard</p>
+            </div>
+            <button onclick="logout()"
+                style="background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer;">Logout</button>
+        </header>
+
+        <main>
+            <section class="upload-zone" id="drop-zone">
+                <div class="icon">☁️</div>
+                <h2>Drag & Drop files here</h2>
+                <p>or click to browse</p>
+                <input type="file" id="file-input" hidden>
+            </section>
+
+            <section class="files-list">
+                <h3>Stored Files</h3>
+                <div id="file-container" class="file-grid">
+                    <!-- Files will be injected here -->
+                    <div class="loader"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileContainer = document.getElementById('file-container');
+
+        // Load files on start
+        loadFiles();
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFiles);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragging');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragging');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragging');
+            if (e.dataTransfer.files.length) {
+                uploadFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function handleFiles() {
+            if (fileInput.files.length) {
+                uploadFile(fileInput.files[0]);
+            }
+        }
+
+        async function uploadFile(file) {
+            // Standard Multipart Upload
+            const formData = new FormData();
+            formData.append('file', file); // Field name 'file'
+
+            try {
+                dropZone.innerHTML = '<div class="loader"></div><p>Encrypting & Uploading...</p>';
+
+                const response = await fetch('/files', { // Changed from /upload to /files as per plan
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    // alert('File uploaded successfully!');
+                    loadFiles(); // Refresh list without page reload
+                } else {
+                    alert('Upload failed.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error uploading file.');
+            } finally {
+                // Reset UI
+                dropZone.innerHTML = '<div class="icon">☁️</div><h2>Drag & Drop files here</h2><p>or click to browse</p>';
+                fileInput.value = ''; // Reset input
+            }
+        }
+
+        async function loadFiles() {
+            try {
+                const res = await fetch('/files');
+                const data = await res.json(); // Expecting array of objects
+
+                fileContainer.innerHTML = '';
+
+                if (data && data.length > 0) {
+                    data.forEach(file => {
+                        const div = document.createElement('div');
+                        div.className = 'file-item';
+                        // Simple file card
+                        div.innerHTML = `
+                            <div class="file-info">
+                                <span class="file-name">${file.original_name}</span>
+                                <span class="file-meta">${(file.size / 1024).toFixed(1)} KB</span>
+                            </div>
+                            <a href="/files/${file.id}/download" class="download-btn" target="_blank">Download</a>
+                         `;
+                        fileContainer.appendChild(div);
+                    });
+                } else {
+                    fileContainer.innerHTML = '<p class="empty-state">No files stored yet.</p>';
+                }
+            } catch (e) {
+                console.log("Could not load files", e);
+                fileContainer.innerHTML = '<p class="empty-state">Error loading files.</p>';
+            }
+        }
+        function logout() {
+            fetch('/logout', { method: 'POST' }).then(() => {
+                window.location.href = '/login';
+            });
+        }
+    </script>
+</body>
+
+</html>

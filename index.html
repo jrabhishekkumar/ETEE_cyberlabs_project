@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Drive Clone - Login & Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --primary: #1a73e8;
+      --primary-light: #e8f0fe;
+      --text-main: #202124;
+      --text-muted: #5f6368;
+      --border-soft: #dadce0;
+      --sidebar-bg: #ffffff;
+      --card-bg: #ffffff;
+      --danger: #d93025;
+      --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --radius-lg: 12px;
+      --radius-xl: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #e8f0fe, #f8fafc 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---------- Shared Layout Container ---------- */
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      height: 640px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      display: flex;
+      backdrop-filter: blur(12px);
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        max-width: 100%;
+        height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    /* ---------- LOGIN VIEW ---------- */
+
+    #login-view {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    .login-hero {
+      flex: 1.1;
+      background: linear-gradient(145deg, #1a73e8, #4a8df5);
+      color: #fff;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 0, rgba(255, 255, 255, 0.3), transparent 55%),
+        radial-gradient(circle at 90% 90%, rgba(0, 0, 0, 0.2), transparent 60%);
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .hero-top,
+    .hero-bottom {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: conic-gradient(
+        from 160deg,
+        #34a853,
+        #4285f4,
+        #fbbc05,
+        #ea4335,
+        #34a853
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      max-width: 260px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-illustration {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-illustration h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hero-badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(15, 23, 42, 0.15);
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-bottom {
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0.9;
+    }
+
+    .hero-bottom span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Login form side */
+
+    .login-panel {
+      flex: 0.9;
+      background: #ffffff;
+      padding: 32px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-heading {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .login-subheading {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .form-field {
+      margin-bottom: 16px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      font-size: 14px;
+      outline: none;
+      transition: border 0.18s ease, box-shadow 0.18s ease,
+        background 0.18s ease;
+      background: #f8fafc;
+    }
+
+    .form-field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.16);
+      background: #ffffff;
+    }
+
+    .login-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .checkbox-row input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .link-muted {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .link-muted:hover {
+      text-decoration: underline;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(26, 115, 232, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        background 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(26, 115, 232, 0.4);
+      background: #175fc6;
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(26, 115, 232, 0.4);
+    }
+
+    .login-error {
+      font-size: 12px;
+      color: var(--danger);
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .login-footer {
+      margin-top: 24px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f1f3f4;
+      font-size: 11px;
+    }
+
+    @media (max-width: 768px) {
+      #login-view {
+        flex-direction: column;
+      }
+      .login-hero {
+        display: none;
+      }
+      .login-panel {
+        flex: 1;
+        padding: 24px;
+      }
+    }
+
+    /* ---------- DASHBOARD VIEW ---------- */
+
+    #dashboard-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+    }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      height: 100%;
+    }
+
+    @media (max-width: 800px) {
+      .dashboard-layout {
+        grid-template-columns: 72px 1fr;
+      }
+      .sidebar-label {
+        display: none;
+      }
+    }
+
+    /* Sidebar */
+
+    .sidebar {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-soft);
+      padding: 16px 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-logo span {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .btn-new {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 10px 18px rgba(26, 115, 232, 0.35);
+    }
+
+    .btn-new span.icon {
+      font-size: 18px;
+      margin-top: -2px;
+    }
+
+    .sidebar-nav {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .nav-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background: #f1f3f4;
+    }
+
+    .nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .sidebar-storage {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .storage-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .storage-used {
+      height: 100%;
+      width: 36%;
+      background: linear-gradient(90deg, #1a73e8, #34a853);
+    }
+
+    /* Main area */
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .topbar {
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1a73e8, #ea4335);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .content {
+      padding: 14px 18px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    .content-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .content-header h2 {
+      font-size: 15px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    .view-toggle button {
+      padding: 5px 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .view-toggle button.active {
+      background: #f1f3f4;
+      font-weight: 500;
+    }
+
+    .file-grid {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .file-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 10px 10px 10px 10px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease,
+        border 0.1s ease;
+    }
+
+    .file-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+      border-color: var(--primary-light);
+    }
+
+    .file-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .file-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .file-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-weight: 500;
+    }
+
+    .dot-menu {
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      margin-top: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty-icon {
+      font-size: 38px;
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LOGIN VIEW -->
+    <div id="login-view">
+      <div class="login-hero">
+        <div class="hero-top">
+          <div class="logo-row">
+            <div class="logo-icon">D</div>
+            Drive Cloud
+          </div>
+          <div style="margin-top: 32px;">
+            <div class="hero-title">All your files. One secure place.</div>
+            <div class="hero-subtitle">
+              Store, share and access your content from any device with this drive.
+            </div>
+            <div class="hero-illustration">
+              <h3>Smart workspace</h3>
+              <p style="font-size: 12px; opacity: 0.92;">
+                Organize docs, images and code with a familiar drive-style interface.
+              </p>
+              <div class="hero-badges">
+                <span class="hero-badge">⚡ Fast access</span>
+                <span class="hero-badge">🔒 Private by default</span>
+                <span class="hero-badge">☁️ Cloud ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <span>🔐 End-to-end encrypted sessions</span>
+        </div>
+      </div>
+
+      <div class="login-panel">
+        <h1 class="login-heading">Sign in to Drive Cloud</h1>
+        <p class="login-subheading">
+          Use any demo email & password to continue.
+        </p>
+
+        <form id="login-form">
+          <div class="form-field">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+          <div class="form-field">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="••••••••"
+              required
+            />
+          </div>
+
+          <div class="login-actions">
+            <label class="checkbox-row">
+              <input type="checkbox" id="remember" />
+              <span>Stay signed in</span>
+            </label>
+            <a class="link-muted">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            Continue
+          </button>
+          <div id="login-error" class="login-error"></div>
+        </form>
+
+        <div class="login-footer">
+          <span>New here? <a class="link-muted">Create demo account</a></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-view">
+      <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div>
+            <div class="sidebar-logo">
+              <div class="logo-icon">D</div>
+              Drive Cloud
+              <span>beta</span>
+            </div>
+            <button class="btn-new" type="button">
+              <span class="icon">＋</span>
+              <span class="sidebar-label">New</span>
+            </button>
+          </div>
+
+          <nav class="sidebar-nav">
+            <div class="nav-item active">
+              <div class="nav-icon">📁</div>
+              <span class="sidebar-label">My Drive</span>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">👥</div>
+              <span class="sidebar-label">Shared with me</span>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">🕒</div>
+              <span class="sidebar-label">Recent</span>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">⭐</div>
+              <span class="sidebar-label">Starred</span>
+            </div>
+            <div class="nav-item">
+              <div class="nav-icon">🗑️</div>
+              <span class="sidebar-label">Trash</span>
+            </div>
+          </nav>
+
+          <div class="sidebar-storage">
+            <div>Storage</div>
+            <div class="storage-bar">
+              <div class="storage-used"></div>
+            </div>
+            <div>3.6 GB of 10 GB used</div>
+          </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+          <header class="topbar">
+            <div class="search-box">
+              🔍
+              <input type="text" placeholder="Search in Drive Cloud" />
+            </div>
+            <div class="topbar-right">
+              <button class="btn-outline" id="logout-btn" type="button">
+                Log out
+              </button>
+              <div class="avatar" id="avatar">U</div>
+            </div>
+          </header>
+          <section class="content">
+            <div class="content-header">
+              <h2>My Files</h2>
+              <div class="view-toggle">
+                <button class="active" type="button">Grid</button>
+                <button type="button">List</button>
+              </div>
+            </div>
+
+            <div class="file-grid" id="file-grid">
+              <!-- Cards injected by JS -->
+            </div>
+
+            <div class="empty-state" id="empty-state" style="display: none;">
+              <div class="empty-icon">📂</div>
+              <p>No files yet. Click “New” to create your first item.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Simple demo data for dashboard ---
+    const demoFiles = [
+      {
+        name: "Project Proposal.docx",
+        type: "Doc",
+        updated: "Today",
+        owner: "Me",
+        badge: "Shared",
+      },
+      {
+        name: "Wireframe_v2.fig",
+        type: "Design",
+        updated: "Yesterday",
+        owner: "Me",
+        badge: "Design",
+      },
+      {
+        name: "Lecture-Notes-Math.pdf",
+        type: "PDF",
+        updated: "Oct 12",
+        owner: "Me",
+        badge: "Study",
+      },
+      {
+        name: "Drive-Clone-UI.zip",
+        type: "Archive",
+        updated: "Sep 03",
+        owner: "Me",
+        badge: "Code",
+      },
+      {
+        name: "Holiday Photos",
+        type: "Folder",
+        updated: "Aug 21",
+        owner: "Me",
+        badge: "Album",
+      },
+    ];
+
+    const loginView = document.getElementById("login-view");
+    const dashboardView = document.getElementById("dashboard-view");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const avatar = document.getElementById("avatar");
+    const logoutBtn = document.getElementById("logout-btn");
+    const fileGrid = document.getElementById("file-grid");
+    const emptyState = document.getElementById("empty-state");
+
+    // Render demo file cards
+    function renderFiles() {
+      fileGrid.innerHTML = "";
+      if (!demoFiles.length) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      demoFiles.forEach((file) => {
+        const card = document.createElement("div");
+        card.className = "file-card";
+        card.innerHTML = `
+          <div class="file-title-row">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span>${
+                file.type === "Folder" ? "📁" : "📄"
+              }</span>
+              <span class="file-name" title="${file.name}">${file.name}</span>
+            </div>
+            <div class="dot-menu">⋮</div>
+          </div>
+          <div class="file-meta">
+            <span>${file.owner} • ${file.updated}</span>
+            <span class="file-badge">${file.badge}</span>
+          </div>
+        `;
+        fileGrid.appendChild(card);
+      });
+    }
+
+    renderFiles();
+
+    // Fake login: just check non-empty fields
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!email || !password) {
+        loginError.textContent = "Please enter both email and password.";
+        return;
+      }
+
+      // Demo validation: accept anything, just show dashboard
+      loginError.textContent = "";
+      const initial = email.charAt(0).toUpperCase() || "U";
+      avatar.textContent = initial;
+
+      loginView.style.display = "none";
+      dashboardView.style.display = "block";
+    });
+
+    // Logout: go back to login view
+    logoutBtn.addEventListener("click", function () {
+      dashboardView.style.display = "none";
+      loginView.style.display = "flex";
+      loginForm.reset();
+      loginError.textContent = "";
+    });
+  </script>
+</body>
+</html>
